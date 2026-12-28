@@ -1,0 +1,19 @@
+# Template file for 'piorko'
+pkgname=piorko
+version=1.0
+revision=1
+build_style=gnu-makefile
+make_check_target=test
+make_check_args="SAN=-O1"
+depends="dejavu-fonts-ttf hicolor-icon-theme"
+checkdepends="dejavu-fonts-ttf"
+short_desc="Szybki terminal X11 z obrazami, filmami i muzyką"
+maintainer="DobryZiomek <357529668+DobryZiomek@users.noreply.github.com>"
+license="GPL-3.0-only"
+homepage="https://github.com/DobryZiomek/piorko"
+distfiles="https://github.com/DobryZiomek/piorko/releases/download/v${version}/piorko-${version}.tar.gz"
+checksum=0
+
+post_install() {
+	vdoc README.md
+}

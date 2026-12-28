@@ -1,0 +1,150 @@
+# SPDX-License-Identifier: GPL-3.0-only
+# Buduje paczki w systemach, dla których są przeznaczone, instaluje je w czystych
+# kontenerach i sprawdza w prawdziwym oknie. Znacznik vX.Y tworzy też wydanie.
+name: paczki
+
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: paczki-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  testy:
+    name: Testy i źródła
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+      - name: Testy z sanitizerami
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -qy fonts-dejavu-core
+          make test
+      - name: Archiwum źródeł
+        run: sh pakiety/sumy.sh
+      - name: Wydanie ma aktualne wersje i sumy w przepisach
+        if: github.ref_type == 'tag'
+        run: |
+          git diff --exit-code
+          test "$GITHUB_REF_NAME" = "v$(sed -n 's/^version=//p' pakiety/void/template)"
+      - uses: actions/upload-artifact@v7
+        with:
+          name: paczka-zrodla
+          path: wynik/*.tar.gz
+
+  paczka:
+    name: ${{ matrix.nazwa }}
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - nazwa: debian-ubuntu
+            cel: deb
+            system: deb
+            obraz: ubuntu:24.04
+            proby: ubuntu:24.04 ubuntu:26.04 debian:13
+          - nazwa: fedora
+            cel: rpm
+            system: fedora
+            obraz: fedora:44
+            proby: fedora:44 fedora:45
+          - nazwa: opensuse
+            cel: rpm
+            system: opensuse
+            obraz: opensuse/leap:16.1
+            proby: opensuse/leap:16.1 opensuse/tumbleweed
+          - nazwa: arch
+            cel: arch
+            system: arch
+            obraz: archlinux:base-devel
+            proby: archlinux:base
+          - nazwa: alpine
+            cel: alpine
+            system: alpine
+            obraz: alpine:3.25
+            proby: alpine:3.25
+          - nazwa: void
+            cel: void
+            system: void
+            obraz: ghcr.io/void-linux/void-glibc-full
+            proby: ghcr.io/void-linux/void-glibc-full
+          - nazwa: void-musl
+            cel: void
+            system: void
+            obraz: ghcr.io/void-linux/void-musl-full
+            proby: ghcr.io/void-linux/void-musl-full
+          - nazwa: statyczna
+            cel: statyczna
+            system: statyczna
+            obraz: alpine:3.25
+            proby: debian:12 almalinux:9
+    steps:
+      - uses: actions/checkout@v7
+      - name: Archiwum źródeł
+        run: sh pakiety/sumy.sh
+      - name: Budowanie
+        run: >
+          docker run --rm ${{ matrix.cel == 'void' && '--privileged' || '' }} -v "$PWD:/praca"
+          ${{ matrix.obraz }} sh /praca/pakiety/zbuduj.sh ${{ matrix.cel }}
+      - name: Narzędzia do prób
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -qy xvfb xdotool imagemagick fonts-dejavu-core
+          make bin/test-rys SAN=-O1
+      - name: Próby w czystych systemach
+        run: |
+          mkdir -p wynik/zrzuty
+          for obraz in ${{ matrix.proby }}; do
+            sh pakiety/proba.sh ${{ matrix.system }} $obraz >"wynik/zrzuty/$(echo $obraz | tr /: _).txt" 2>&1 &
+            numery="$numery $!"
+          done
+          kod=0
+          for n in $numery; do wait $n || kod=1; done
+          cat wynik/zrzuty/*.txt
+          exit $kod
+      - uses: actions/upload-artifact@v7
+        with:
+          name: paczka-${{ matrix.nazwa }}
+          path: |
+            wynik/piorko*
+            !wynik/piorko-?.?.tar.gz
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: zrzuty-${{ matrix.nazwa }}
+          path: wynik/zrzuty
+
+  wydanie:
+    name: Wydanie
+    if: github.ref_type == 'tag'
+    needs: [testy, paczka]
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          pattern: paczka-*
+          merge-multiple: true
+          path: wynik
+      - name: Sumy kontrolne i wydanie
+        working-directory: wynik
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          sha256sum piorko* >SHA256SUMS
+          cat SHA256SUMS
+          gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --verify-tag \
+            --title "piórko ${GITHUB_REF_NAME#v}" \
+            --notes "Jak zainstalować: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY#instalacja" \
+            piorko* SHA256SUMS

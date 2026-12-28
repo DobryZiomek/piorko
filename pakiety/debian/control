@@ -1,0 +1,20 @@
+Source: piorko
+Section: x11
+Priority: optional
+Maintainer: DobryZiomek <357529668+DobryZiomek@users.noreply.github.com>
+Build-Depends: debhelper-compat (= 13), fonts-dejavu-mono | fonts-dejavu-core
+Standards-Version: 4.7.2
+Rules-Requires-Root: no
+Homepage: https://github.com/DobryZiomek/piorko
+
+Package: piorko
+Architecture: any
+Depends: ${shlibs:Depends}, ${misc:Depends}, fonts-dejavu-mono | fonts-dejavu-core
+Recommends: ffmpeg, fontconfig, mpv, quickjs | nodejs, yt-dlp
+Suggests: libarchive-tools, poppler-utils, unzip
+Provides: x-terminal-emulator
+Description: szybki terminal X11 z obrazami, filmami i muzyką
+ Mały terminal dla X11, który sam rozmawia z serwerem X i sam rysuje pismo.
+ Pokazuje zdjęcia i filmy (protokół graficzny kitty), a do niego należą
+ programy działające w terminalu: przeglądarka plików, odtwarzacz muzyki,
+ kalendarz z polskimi świętami i YouTube.
