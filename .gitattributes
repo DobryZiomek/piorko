@@ -1,0 +1,8 @@
+* text=auto eol=lf
+*.png binary
+# archiwum źródeł nie zawiera przepisów, bo te podają jego sumę kontrolną
+/.gitattributes export-ignore
+/.gitignore export-ignore
+/.github export-ignore
+/pakiety export-ignore
+/zasoby/*.png export-ignore

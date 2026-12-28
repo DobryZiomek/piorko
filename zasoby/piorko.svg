@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- SPDX-License-Identifier: GPL-3.0-only -->
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
+  <rect x="6" y="6" width="116" height="116" rx="26" fill="#14161a"/>
+  <rect x="7.5" y="7.5" width="113" height="113" rx="24.500" fill="none" stroke="#3a404a" stroke-width="3"/>
+  <!-- chorągiewka: jaśniejsza połowa nad stosiną, ciemniejsza pod nią -->
+  <path fill="#f2f4f7" d="M103 22C74 25 52 37 44 55c-4 9-4 18-1 27z"/>
+  <path fill="#a9b3c2" d="M103 22c0 14-4 27-11 37l-10 2 5 5c-9 12-23 18-44 16z"/>
+  <path fill="none" stroke="#14161a" stroke-width="3" stroke-linecap="round" d="M43 82 84 41"/>
+  <path fill="none" stroke="#f2f4f7" stroke-width="5" stroke-linecap="round" d="M30 97 44 81"/>
+  <rect x="44" y="94" width="44" height="9" rx="2" fill="#e8b04b"/>
+</svg>

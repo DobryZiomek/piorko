@@ -1,0 +1,14 @@
+[Desktop Entry]
+Type=Application
+Name=piórko
+GenericName=Terminal
+Comment=Fast terminal emulator that shows images and videos
+Comment[pl]=Szybki terminal, który pokazuje zdjęcia i filmy
+Keywords=shell;prompt;command;commandline;cmd;
+Keywords[pl]=terminal;konsola;powłoka;wiersz poleceń;
+Exec=piorko
+TryExec=piorko
+Icon=piorko
+Terminal=false
+Categories=System;TerminalEmulator;
+StartupWMClass=piorko

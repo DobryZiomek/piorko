@@ -1,0 +1,33 @@
+#!/bin/sh
+# SPDX-License-Identifier: GPL-3.0-only
+# pk-wideo - odtwarza film w oknie terminala przez mpv.
+# Użycie: pk-wideo [-w] [opcje mpv] plik|adres...
+#   -w   w osobnym oknie, z obsługą karty graficznej
+# Klawisze mpv: spacja pauza, strzałki przewijanie, 9/0 głośność, o postęp, q koniec.
+
+if [ $# -eq 0 ]; then
+    echo "użycie: pk-wideo [-w] [opcje mpv] plik|adres..." >&2
+    exit 1
+fi
+if ! command -v mpv >/dev/null 2>&1; then
+    echo "pk-wideo: potrzebny jest program mpv" >&2
+    exit 127
+fi
+if [ "$1" = -w ]; then
+    shift
+    exec mpv --force-window=yes "$@"
+fi
+# tmux i screen nie przepuszczają obrazów
+if [ -n "$TMUX$STY" ]; then
+    exec mpv "$@"
+fi
+# zamknięcie okna w trakcie filmu zostawia w pamięci następną klatkę (parę MB);
+# sprzątamy takie osierocone klatki po poprzednich filmach
+[ -d /dev/shm ] && find /dev/shm -maxdepth 1 -name 'mpv-kitty-*' -user "$(id -u)" -mmin +1 -delete 2>/dev/null
+# przez ssh nie ma wspólnej pamięci, więc klatki idą samym terminalem
+shm=yes
+[ -n "$SSH_CONNECTION" ] && shm=no
+# z komunikatów tylko błędy otwierania; reszta psułaby obraz
+exec mpv --profile=sw-fast --vo=kitty --vo-kitty-use-shm=$shm --vo-kitty-alt-screen=yes \
+    --msg-level=all=no,cplayer=error,file=error,ytdl_hook=error \
+    --osd-font-size=40 --osd-bar=yes "$@"
