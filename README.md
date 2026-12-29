@@ -14,7 +14,7 @@ Gotowe paczki dla komputerów x86_64 są na stronie [wydań](https://github.com/
 |---|---|
 | Debian 13, Ubuntu 24.04 i 26.04 | `sudo apt install ./piorko_*_amd64.deb` |
 | Fedora 44 i 45 | `sudo dnf install ./piorko-*.fc44.x86_64.rpm` |
-| openSUSE Leap 16.1 i Tumbleweed | `sudo zypper install --allow-unsigned-rpm ./piorko-*.suse.x86_64.rpm` |
+| openSUSE Leap 16.1 i Tumbleweed | `sudo zypper install --recommends --allow-unsigned-rpm ./piorko-*.suse.x86_64.rpm` |
 | Arch | `sudo pacman -U ./piorko-*-x86_64.pkg.tar.zst` |
 | Void | `xbps-rindex -a ./piorko-*.xbps`<br>`sudo xbps-install --repository=$PWD piorko` |
 | Alpine 3.25 | `sudo apk add --allow-untrusted ./piorko-*.apk` |
@@ -24,7 +24,9 @@ W Debianie, Ubuntu, Fedorze i openSUSE razem z paczką instalują się programy 
 
 YouTube często się zmienia i wymaga świeżego `yt-dlp`. W Debianie 13 weź go z `trixie-backports`, a w Ubuntu 24.04, które ma wersję z 2024 roku, ze [strony yt-dlp](https://github.com/yt-dlp/yt-dlp/wiki/Installation). Tamten plik zawiera też dodatek `yt-dlp-ejs`. Nie ma go w paczkach Debiana, Ubuntu i Fedory, a bez niego YouTube może nie podać wszystkich jakości.
 
-Paczki nie są podpisane. Ich sumy kontrolne są w pliku `SHA256SUMS`; sprawdzisz je poleceniem `sha256sum -c --ignore-missing SHA256SUMS`.
+Fedora i openSUSE mają `ffmpeg` bez formatu HEVC, w którym nagrywa np. iPhone. Pełny jest w RPM Fusion i Packmanie.
+
+Paczki nie są podpisane. Ich sumy kontrolne są w pliku `SHA256SUMS`; sprawdzisz je poleceniem `grep "$(ls -d piorko*)" SHA256SUMS | sha256sum -c`.
 
 ## Zależności
 

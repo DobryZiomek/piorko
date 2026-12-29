@@ -237,8 +237,9 @@ static int play(const char *url, const char *title, int how)
     const char *a[12], *js = js_engine();
     int n = 0, h = height_now();
 
-    /* H.264 ma pierwszeństwo: programowe dekodowanie AV1 obciąża procesor bardziej */
-    snprintf(fmt, sizeof fmt, "--ytdl-format=bv*[height<=?%d][vcodec^=avc1]+ba/bv*[height<=?%d]+ba/b", h, h);
+    /* VP9 ma pierwszeństwo: obciąża procesor mniej niż H.264, którego Fedora i openSUSE nie mają w całości */
+    snprintf(fmt, sizeof fmt, "--ytdl-format=bv*[height<=?%d][vcodec^=vp][dynamic_range=SDR]+ba/"
+        "bv*[height<=?%d]+ba/b", h, h);
     snprintf(t, sizeof t, "--force-media-title=%s", title);
     if (how == 'a') {
         a[n++] = "mpv"; a[n++] = "--no-video"; a[n++] = "--ytdl-format=ba/b";
