@@ -201,10 +201,30 @@ static void load_thumb(void)
     img_load(&thumb, url, (img_cols - 2) * ui_cw, img_rows * ui_ch, NULL, NULL);
 }
 
+/* Wersja yt-dlp to data, np. "2026.12.12"; pytamy raz, przy pierwszym filmie. */
+static const char *version(void)
+{
+    static const char *const a[] = { "yt-dlp", "--ignore-config", "--version", NULL };
+    static char v[32];
+
+    if (!v[0]) {
+        run_text(a, v, sizeof v);
+        v[strcspn(v, "\n")] = 0;
+        if (!v[0]) strcpy(v, "?");     /* nieznana liczy się jak nowa */
+    }
+    return v;
+}
+
+/* YouTube wymaga silnika JavaScript, a z niego korzysta dopiero ta wersja. */
+static bool too_old(void)
+{
+    return strcmp(version(), "2025.11.12") < 0;
+}
+
 /* yt-dlp sam włącza tylko silnik JavaScript deno; inny trzeba mu wskazać. */
 static const char *js_engine(void)
 {
-    if (in_path("deno")) return NULL;
+    if (in_path("deno") || too_old()) return NULL;
     if (in_path("qjs")) return "--ytdl-raw-options-append=js-runtimes=quickjs";
     if (in_path("node")) return "--ytdl-raw-options-append=js-runtimes=node";
     return in_path("bun") ? "--ytdl-raw-options-append=js-runtimes=bun" : NULL;
@@ -236,6 +256,13 @@ static int play(const char *url, const char *title, int how)
     return ui_run(a);
 }
 
+/* mpv kończy się błędem, gdy film się nie otworzył. */
+static bool too_old_for(int status)
+{
+    return status && status != 127 && too_old();
+}
+#define OLD "yt-dlp %s jest pewnie za stary dla YouTube, zainstaluj nowszy."
+
 static void ask(void)
 {
     char b[sizeof query];
@@ -250,6 +277,7 @@ int main(int argc, char **argv)
 {
     char url[80];
     bool one;
+    int st;
 
     ui_init("pk-yt");
     for (int i = 1; i < argc; i++) {
@@ -267,7 +295,11 @@ int main(int argc, char **argv)
     draw();
     /* adres pojedynczego filmu gramy od razu i kończymy */
     one = strstr(query, "watch?v=") || strstr(query, "youtu.be/") || strstr(query, "/shorts/") || strstr(query, "/live/");
-    if (one && !strstr(query, " ")) return play(query, NULL, 'v');
+    if (one && !strstr(query, " ")) {
+        st = play(query, NULL, 'v');
+        if (too_old_for(st)) die(OLD, version());
+        return st;
+    }
     if (query[0]) start_search(); else { draw(); ask(); }
 
     for (;;) {
@@ -302,7 +334,8 @@ int main(int argc, char **argv)
             if (!nvid) break;
             k = k == 'a' || k == 'w' ? k : 'v';
             if (k == 'w') ui_say("Otwieram w osobnym oknie…");
-            ui_run_error("mpv", play(url, vid[sel].title, k));
+            ui_run_error("mpv", st = play(url, vid[sel].title, k));
+            if (too_old_for(st)) ui_say(OLD, version());
             break;
         case 'c':
             if (nvid) {                /* schowek przez OSC 52 */
