@@ -100,7 +100,7 @@ jobs:
       - name: Narzędzia do prób
         run: |
           sudo apt-get update -q
-          sudo apt-get install -qy xvfb xdotool imagemagick fonts-dejavu-core
+          sudo apt-get install -qy --no-install-recommends xvfb xdotool imagemagick fonts-dejavu-core
           make bin/test-rys SAN=-O1
       - name: Próby w czystych systemach
         run: |
