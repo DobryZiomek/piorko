@@ -78,8 +78,12 @@ stoi() {                                                      # obraz się nie z
 idzie() { ! stoi; }
 
 sprawdz "wersja $wersja" [ "$(w piorko -v)" = "piorko $wersja" ]
-[ "$system" = statyczna ] || sprawdz "wpis w menu i ikona" w test -s /usr/share/applications/piorko.desktop -a \
-    -s /usr/share/icons/hicolor/scalable/apps/piorko.svg
+if [ "$system" != statyczna ]; then
+    sprawdz "wpis w menu i ikona" w test -s /usr/share/applications/piorko.desktop -a \
+        -s /usr/share/icons/hicolor/scalable/apps/piorko.svg
+    sprawdz "są mpv, ffmpeg i yt-dlp" w sh -c \
+        'for p in mpv ffmpeg yt-dlp; do command -v $p >/dev/null || exit 1; done'
+fi
 
 # ten sam ekran rysuje test-rys, czyli kod sprawdzany w make test
 {

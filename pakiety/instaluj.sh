@@ -11,7 +11,8 @@ deb)
     apt-get install -qy ./piorko_*.deb
     ;;
 fedora)
-    dnf -y install ./piorko-*.rpm
+    # w obrazach kontenerów, inaczej niż w zwykłej Fedorze, zalecane pakiety są wyłączone
+    dnf -y install --setopt=install_weak_deps=True ./piorko-*.rpm
     ;;
 opensuse)
     zypper -n install --recommends --allow-unsigned-rpm ./piorko-*.rpm

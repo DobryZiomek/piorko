@@ -7,7 +7,8 @@
 Name:           piorko
 Version:        1.0
 Release:        1%{?dist}%{?suse_version:.suse}
-Summary:        Szybki terminal X11 z obrazami, filmami i muzyką
+Summary:        Fast X11 terminal with images, videos and music
+Summary(pl):    Szybki terminal X11 z obrazami, filmami i muzyką
 License:        GPL-3.0-only
 URL:            https://github.com/DobryZiomek/piorko
 Source0:        %{url}/releases/download/v%{version}/%{name}-%{version}.tar.gz
@@ -24,6 +25,12 @@ Recommends:     mpv
 Recommends:     yt-dlp
 
 %description
+Small X11 terminal that talks to the X server and draws text on its own.
+It shows images and videos (kitty graphics protocol) and comes with programs
+that run in the terminal: a file browser, a music player, a calendar with
+Polish holidays, and YouTube. The programs speak Polish.
+
+%description -l pl
 Mały terminal dla X11, który sam rozmawia z serwerem X i sam rysuje pismo.
 Pokazuje zdjęcia i filmy (protokół graficzny kitty), a do niego należą
 programy działające w terminalu: przeglądarka plików, odtwarzacz muzyki,
@@ -52,5 +59,5 @@ desktop-file-validate %{buildroot}%{_datadir}/applications/piorko.desktop
 %{_datadir}/icons/hicolor/scalable/apps/piorko.svg
 
 %changelog
-* Mon Dec 28 2026 DobryZiomek <357529668+DobryZiomek@users.noreply.github.com> - 1.0-1
+* Tue Dec 29 2026 DobryZiomek <357529668+DobryZiomek@users.noreply.github.com> - 1.0-1
 - Pierwsze wydanie

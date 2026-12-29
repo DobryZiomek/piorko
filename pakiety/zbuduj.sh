@@ -34,7 +34,8 @@ deb)
     ;;
 rpm)
     if command -v zypper >/dev/null; then
-        zypper -nq install rpm-build make gcc gzip tar dejavu-fonts desktop-file-utils
+        # gcc-PIE włącza PIE, tak jak przy budowaniu paczek openSUSE
+        zypper -nq install rpm-build make gcc gcc-PIE gzip tar dejavu-fonts desktop-file-utils
     else
         dnf -qy install rpm-build make gcc dejavu-sans-mono-fonts desktop-file-utils
     fi
@@ -57,7 +58,7 @@ alpine)
     konto
     addgroup budowa abuild
     jako 'abuild-keygen -an'
-    cp /home/budowa/.abuild/*.rsa.pub /etc/apk/keys/
+    find /home/budowa -name '*.rsa.pub' -exec cp {} /etc/apk/keys/ \;
     jako "cd piorko && SRCDEST=$b/piorko REPODEST=$b/repo abuild -r"
     find $b/repo -name 'piorko-[0-9]*.apk' -exec cp {} "$skad/wynik/" \;
     ;;

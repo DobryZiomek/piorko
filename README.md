@@ -22,7 +22,7 @@ Gotowe paczki dla komputerów x86_64 są na stronie [wydań](https://github.com/
 
 W Debianie, Ubuntu, Fedorze i openSUSE razem z paczką instalują się programy do zdjęć, filmów i YouTube. W Archu, Voidzie i Alpine dodaj je sam: `mpv`, `ffmpeg` i `yt-dlp`. Void ma dwa pliki: dla glibc i, z końcówką `x86_64-musl.xbps`, dla musl.
 
-Paczki nie są podpisane; ich sumy kontrolne są w pliku `SHA256SUMS`.
+Paczki nie są podpisane. Ich sumy kontrolne są w pliku `SHA256SUMS`; sprawdzisz je poleceniem `sha256sum -c --ignore-missing SHA256SUMS`.
 
 ## Zależności
 
@@ -128,7 +128,11 @@ Przepustowość w MB/s. Ostatnia kolumna to `testy/pusty.c`, czyli terminal, kt�
 
 ## Co sprawdzono
 
-Debian 13 (gcc 14, mpv 0.40, ffmpeg 7.1) na Xvfb, przez Xwayland w Westonie i krótko na pulpicie Windows 11 przez WSLg, z programami bash, vim, less, man, htop, mc, tmux i vttest. Nie sprawdzono: zwykłego pulpitu linuksowego z kartą graficzną, dźwięku ze słuchu (próby były bez dźwięku lub z głośnością zero), długich filmów i transmisji na żywo z YouTube, innych dystrybucji, BSD ani macOS.
+Najdokładniej w Debianie 13 (gcc 14, mpv 0.40, ffmpeg 7.1): na Xvfb, przez Xwayland w Westonie i krótko na pulpicie Windows 11 przez WSLg, z programami bash, vim, less, man, htop, mc, tmux i vttest.
+
+Każdą paczkę serwery GitHuba instalują w czystym kontenerze i sprawdzają w prawdziwym oknie: Debian 13, Ubuntu 24.04 i 26.04, Fedora 44 i 45, openSUSE Leap 16.1 i Tumbleweed, Arch, Alpine 3.25 oraz Void z glibc i musl. Wersję statyczną sprawdzają w Debianie 12 i AlmaLinux 9, bez filmów i muzyki, bo nie ma tam odpowiedniego `mpv`.
+
+Nie sprawdzono: zwykłego pulpitu linuksowego z kartą graficzną, dźwięku ze słuchu (próby były bez dźwięku lub z głośnością zero), YouTube poza Debianem 13, długich filmów i transmisji na żywo z YouTube, BSD ani macOS.
 
 ## Testy
 
