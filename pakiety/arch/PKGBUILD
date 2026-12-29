@@ -17,7 +17,7 @@ optdepends=(
   'unzip: podgląd archiwów ZIP'
 )
 source=("$url/releases/download/v$pkgver/$pkgname-$pkgver.tar.gz")
-sha256sums=('SKIP')
+sha256sums=('7cfb182ec4724053d72fb3835510bb6b87fb4d78191694995f55d34ff3597225')
 
 build() {
   cd "$pkgname-$pkgver"
