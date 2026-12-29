@@ -12,7 +12,7 @@ maintainer="DobryZiomek <357529668+DobryZiomek@users.noreply.github.com>"
 license="GPL-3.0-only"
 homepage="https://github.com/DobryZiomek/piorko"
 distfiles="https://github.com/DobryZiomek/piorko/releases/download/v${version}/piorko-${version}.tar.gz"
-checksum=7cfb182ec4724053d72fb3835510bb6b87fb4d78191694995f55d34ff3597225
+checksum=937432062fd04d994e7e4975947fcf315cd19506e43b1aef0c6500792ff798b3
 
 post_install() {
 	vdoc README.md

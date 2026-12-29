@@ -128,7 +128,9 @@ sprawdz "kalendarz: q zamyka okno" czekaj 5 kod kalendarz 0
 if w sh -c 'command -v ffmpeg' >/dev/null; then
     w sh -c 'mkdir -p obrazy muzyka
         ffmpeg -v error -f lavfi -i color=c=0xc81e64:s=300x200 -frames:v 1 obrazy/czerwony.png
-        ffmpeg -v error -f lavfi -i "color=c=0x2060c0:s=320x180:r=25:d=2[a];color=c=0x20a040:s=320x180:r=25:d=20[b];[a][b]concat" -c:v ffv1 film.mkv
+        # VP9, bo ten format pk-yt wybiera na YouTube
+        ffmpeg -v error -f lavfi -i "color=c=0x2060c0:s=320x180:r=25:d=2[a];color=c=0x20a040:s=320x180:r=25:d=20[b];[a][b]concat" \
+            -c:v libvpx-vp9 -lossless 1 -deadline realtime -cpu-used 8 -pix_fmt yuv420p film.webm
         ffmpeg -v error -f lavfi -i sine=440:d=60 -metadata title="Próba dźwięku" muzyka/ton.flac'
     otworz obraz sh -c 'pk-obraz -i obrazy/czerwony.png; sleep 60'
     sprawdz "pk-obraz pokazuje zdjęcie" czekaj 10 widac 200 30 100 50000
@@ -141,7 +143,7 @@ if w sh -c 'command -v ffmpeg' >/dev/null; then
     sprawdz "pk-pliki: q zamyka okno" czekaj 5 kod pliki 0
 fi
 if w sh -c 'mpv --vo=help 2>/dev/null | grep -q kitty'; then
-    otworz film pk-wideo film.mkv
+    otworz film pk-wideo film.webm
     sprawdz "pk-wideo pokazuje film" czekaj 15 widac 32 96 192 100000
     sprawdz "pk-wideo pokazuje następne klatki" czekaj 10 widac 32 160 64 100000
     zrzut film
