@@ -2,17 +2,20 @@
 # SPDX-License-Identifier: GPL-3.0-only
 # Instaluje paczkę z wynik/ w czystym kontenerze tak, jak opisuje to README,
 # i zakłada zwykłe konto do prób. Użycie: instaluj.sh SYSTEM
+# Najpierw aktualizuje system: apt i dnf pomijają zalecane programy, gdy
+# wymagają one nowszych wersji już zainstalowanych pakietów.
 set -eu
 cd "$(dirname "$0")/../wynik"
 case $1 in
 deb)
     export DEBIAN_FRONTEND=noninteractive
     apt-get update -q
+    apt-get upgrade -qy
     apt-get install -qy ./piorko_*.deb
     ;;
 fedora)
-    # w obrazach kontenerów, inaczej niż w zwykłej Fedorze, zalecane pakiety są wyłączone
-    dnf -y install --setopt=install_weak_deps=True ./piorko-*.rpm
+    dnf -y upgrade
+    dnf -y install ./piorko-*.rpm
     ;;
 opensuse)
     zypper -n install --recommends --allow-unsigned-rpm ./piorko-*.rpm
@@ -20,10 +23,10 @@ opensuse)
 arch)
     pacman -Syu --noconfirm
     pacman -U --noconfirm ./piorko-*.pkg.tar.zst
-    pacman -S --noconfirm --needed mpv ffmpeg yt-dlp
+    pacman -S --noconfirm --needed mpv ffmpeg yt-dlp deno
     ;;
 alpine)
-    apk add --allow-untrusted ./piorko-*.apk mpv ffmpeg yt-dlp
+    apk add --allow-untrusted ./piorko-*.apk mpv ffmpeg yt-dlp quickjs
     ;;
 void)
     mkdir /tmp/repo
@@ -31,7 +34,7 @@ void)
     xbps-install -Syu xbps
     xbps-install -yu
     xbps-rindex -a /tmp/repo/*.xbps
-    xbps-install -y --repository=/tmp/repo piorko mpv ffmpeg yt-dlp
+    xbps-install -y --repository=/tmp/repo piorko mpv ffmpeg yt-dlp quickjs
     ;;
 statyczna)
     if command -v dnf >/dev/null; then

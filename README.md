@@ -20,7 +20,7 @@ Gotowe paczki dla komputerów x86_64 są na stronie [wydań](https://github.com/
 | Alpine 3.25 | `sudo apk add --allow-untrusted ./piorko-*.apk` |
 | inne | rozpakuj `piorko-*-linux-x86_64.tar.gz` i uruchom `bin/piorko` |
 
-W Debianie, Ubuntu, Fedorze i openSUSE razem z paczką instalują się programy do zdjęć, filmów i YouTube. W Archu, Voidzie i Alpine dodaj je sam: `mpv`, `ffmpeg` i `yt-dlp`. Void ma dwa pliki: dla glibc i, z końcówką `x86_64-musl.xbps`, dla musl.
+W Debianie, Ubuntu, Fedorze i openSUSE razem z paczką instalują się programy do zdjęć, filmów i YouTube. Najpierw zaktualizuj system (`apt update` i `apt upgrade` albo `dnf upgrade`), bo inaczej instalator może je pominąć. W Archu, Voidzie i Alpine dodaj je sam: `mpv`, `ffmpeg`, `yt-dlp` i silnik JavaScript dla YouTube (`deno` w Archu, `quickjs` w Voidzie i Alpine). Void ma dwa pliki: dla glibc i, z końcówką `x86_64-musl.xbps`, dla musl.
 
 Paczki nie są podpisane. Ich sumy kontrolne są w pliku `SHA256SUMS`; sprawdzisz je poleceniem `sha256sum -c --ignore-missing SHA256SUMS`.
 

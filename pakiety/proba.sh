@@ -83,6 +83,8 @@ if [ "$system" != statyczna ]; then
         -s /usr/share/icons/hicolor/scalable/apps/piorko.svg
     sprawdz "są mpv, ffmpeg i yt-dlp" w sh -c \
         'for p in mpv ffmpeg yt-dlp; do command -v $p >/dev/null || exit 1; done'
+    sprawdz "jest silnik JavaScript dla yt-dlp" w sh -c \
+        'for p in deno qjs node; do command -v $p >/dev/null && exit; done; exit 1'
 fi
 
 # ten sam ekran rysuje test-rys, czyli kod sprawdzany w make test
@@ -107,6 +109,7 @@ sprawdz "tekst, kolory i ramki jak we wzorze (innych pikseli: $inne z 315664)" [
 xdotool key ctrl+c
 
 otworz klawisze sh
+sleep 1    # powłoka Alpine na starcie pyta terminal o położenie kursora i gubi znaki wpisane w tej chwili
 xdotool type --delay 20 'echo "zażółć GĘŚLĄ" >napis; exit 7'
 xdotool key Return
 sprawdz "klawiatura, kod wyjścia programu" czekaj 10 kod klawisze 7
@@ -155,7 +158,9 @@ if w sh -c 'mpv --vo=help 2>/dev/null | grep -q kitty'; then
     sprawdz "pk-muzyka: spacja zatrzymuje" czekaj 5 stoi
     xdotool key q
     sprawdz "pk-muzyka: q zamyka okno" czekaj 5 kod muzyka 0
-    echo "  $(w mpv --version | head -n 1 | cut -d' ' -f1-2), yt-dlp $(w yt-dlp --version)"
+    # samego YouTube nie da się tu sprawdzić, bo blokuje serwery GitHuba
+    echo "  $(w mpv --version | head -n 1 | cut -d' ' -f1-2), yt-dlp $(w yt-dlp --version)," \
+        "$(w sh -c 'yt-dlp -v 2>&1' | grep -o 'yt_dlp_ejs-[0-9.]*' || echo 'bez yt-dlp-ejs')"
 else
     echo "  bez prób filmu i muzyki: nie ma tu mpv 0.36 lub nowszego"
 fi

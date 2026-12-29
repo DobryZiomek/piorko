@@ -11,6 +11,7 @@ optdepends=(
   'mpv: filmy, muzyka i YouTube'
   'ffmpeg: zdjęcia i podglądy'
   'yt-dlp: YouTube'
+  'deno: YouTube'
   'fontconfig: wybór pisma po nazwie i znaki spoza głównego pisma'
   'poppler: podgląd PDF'
   'unzip: podgląd archiwów ZIP'

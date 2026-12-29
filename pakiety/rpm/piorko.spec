@@ -1,7 +1,9 @@
 %if 0%{?suse_version}
 %global pismo dejavu-fonts
+%global silnik_js (quickjs or nodejs)
 %else
 %global pismo dejavu-sans-mono-fonts
+%global silnik_js (/usr/bin/qjs or /usr/bin/node)
 %endif
 
 Name:           piorko
@@ -19,6 +21,7 @@ BuildRequires:  gcc
 BuildRequires:  make
 Requires:       %{pismo}
 Requires:       hicolor-icon-theme
+Recommends:     %{silnik_js}
 Recommends:     /usr/bin/ffmpeg
 Recommends:     fontconfig
 Recommends:     mpv
